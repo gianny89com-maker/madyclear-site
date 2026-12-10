@@ -39,16 +39,20 @@ if (form) {
       const result = await sendRequest(payload, {origin: location.origin});
       completed = true;
       button.textContent = 'Demande envoyée';
-      announce(`Merci pour votre demande. Votre demande professionnelle est enregistrée. Référence : ${result.reference}. MADYCLEAR vous recontactera rapidement afin de préciser votre besoin et vous proposer la solution la plus adaptée. Aucun rendez-vous n’est confirmé à ce stade.`);
+      announce(`Demande professionnelle enregistrée. Référence : ${result.reference}. Le créneau sera confirmé avec vous. `);
+      const follow = document.createElement('a');
+      follow.href = 'https://wa.me/596696017007?text=' + encodeURIComponent(`Bonjour MADYCLEAR, je souhaite suivre ma demande professionnelle ${result.reference}.`);
+      follow.textContent = 'Suivre ma demande sur WhatsApp';
+      status.append(follow);
     } catch (error) {
       const messages = {
         rate: 'Plusieurs demandes ont été envoyées récemment. Patientez 15 minutes ou contactez-nous directement.',
         contact: 'Vérifiez vos coordonnées avant de renvoyer la demande.',
-        unconfirmed: 'L’enregistrement n’a pas pu être confirmé. Vos informations restent uniquement dans les champs de ce formulaire. Gardez cette page ouverte. Pour éviter un doublon, vérifiez avec MADYCLEAR par téléphone ou sur WhatsApp.'
+        unconfirmed: 'Nous n’avons pas pu confirmer l’enregistrement. Pour éviter un doublon, vérifiez avec MADYCLEAR par téléphone ou sur WhatsApp.'
       };
       announce(messages[error.code] || messages.unconfirmed);
       fallback.hidden = false;
-      button.textContent = 'Envoyer ma demande professionnelle';
+      button.textContent = 'Demander mon devis professionnel';
     } finally {
       pending = false;
       button.disabled = completed;

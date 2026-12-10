@@ -111,19 +111,13 @@
       const button = form.querySelector('button[type="submit"]');
       const status = document.getElementById('quote-status');
 
-      const message = [
-        'Bonjour MADYCLEAR, je souhaite une estimation pour l’entretien de mes textiles.',
-        '',
-        `Nom : ${nom}`,
-        `Téléphone : ${telephone}`,
-        email ? `E-mail : ${email}` : '',
-        commune ? `Commune : ${commune}` : '',
-        `Prestation : ${service}`,
-        details ? `Détails : ${details}` : '',
-        '',
-        'Je peux vous envoyer les photos du textile dans cette conversation.'
-      ].filter(Boolean).join('\n');
-      const whatsappUrl = `https://wa.me/596696017007?text=${encodeURIComponent(message)}`;
+      const contactURL = 'https://wa.me/596696017007';
+      const makeWhatsAppLink = (label, message) => {
+        const link = document.createElement('a');
+        link.href = contactURL + '?text=' + encodeURIComponent(message);
+        link.textContent = label;
+        return link;
+      };
 
       sending = true;
       button.disabled = true;
@@ -138,20 +132,21 @@
           source_channel: 'site_web_textile', website
         });
         completed = true;
-        if (status) status.textContent = `✅ Demande enregistrée. Référence : ${result.reference}. Vous allez maintenant être redirigé vers WhatsApp pour nous envoyer les photos de votre textile.`;
+        if (status) {
+          status.textContent = `Demande enregistrée. Référence : ${result.reference}. `;
+          status.append(makeWhatsAppLink('Ajouter mes photos sur WhatsApp', `Bonjour MADYCLEAR, voici les photos pour ma demande ${result.reference}.`));
+        }
       } catch (error) {
         if (status) {
-          status.textContent = 'L’enregistrement n’a pas pu être confirmé. Vos informations restent uniquement dans les champs de ce formulaire. Gardez cette page ouverte. Vous pouvez réessayer ou ';
-          const link = document.createElement('a');
-          link.href = whatsappUrl;
-          link.textContent = 'nous contacter sur WhatsApp';
-          status.append(link);
+          status.textContent = error?.message === 'rate'
+            ? 'Patientez quelques minutes avant de réessayer, ou '
+            : 'Nous n’avons pas pu confirmer l’enregistrement. Pour éviter un doublon, ';
+          status.append(makeWhatsAppLink('contactez MADYCLEAR sur WhatsApp', 'Bonjour MADYCLEAR, je souhaite vérifier la réception de ma demande de devis textile.'));
         }
       } finally {
         sending = false;
         button.disabled = completed;
-        button.textContent = completed ? 'Demande envoyée' : 'Envoyer ma demande';
-        if (completed) setTimeout(() => { window.location.href = whatsappUrl; }, 1200);
+        button.textContent = completed ? 'Demande enregistrée' : 'Demander mon devis textile';
       }
     });
   }
