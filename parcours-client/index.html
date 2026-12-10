@@ -34,8 +34,8 @@ h1,h2,h3{font-family:Georgia,serif;line-height:1.08;margin:0 0 12px}h1{font-size
   <section class="card">
     <p class="eyebrow">Parcours client V1 — préproduction</p>
     <h1>Demander, valider, réserver.</h1>
-    <p class="lead">Ce parcours est déployé séparément afin de préserver le site actuel. Il prépare la connexion CRM → devis → arrhes → rendez-vous sans modifier la page d’accueil existante.</p>
-    <div class="banner"><strong>Important :</strong> tant que Qonto et le calendrier réel ne sont pas connectés, la partie devis/paiement/rendez-vous reste en mode validation technique. Aucun paiement réel n’est demandé ici.</div>
+    <p class="lead">Démonstration MADYCLEAR : demande, devis fictif, créneau simulé, intervention, puis règlement après la prestation.</p>
+    <div class="banner"><strong>Mode démonstration :</strong> utilise uniquement des informations fictives. Aucune donnée n’est envoyée ou sauvegardée ; aucun devis, rendez-vous ni paiement réel n’est créé.</div>
   </section>
 
   <section class="card" id="flow">
@@ -80,35 +80,35 @@ h1,h2,h3{font-family:Georgia,serif;line-height:1.08;margin:0 0 12px}h1{font-size
       </div>
       <div class="field"><label>Contraintes utiles</label><textarea id="constraints" placeholder="Accès, étage, stationnement, horaires, urgence..."></textarea></div>
       <div class="summary" id="summary"></div>
-      <div class="btns"><button class="btn secondary" data-back="2">Retour</button><button class="btn gold" id="submitLead">Envoyer ma demande</button></div>
+      <div class="btns"><button class="btn secondary" data-back="2">Retour</button><button class="btn gold" id="submitLead">Simuler ma demande</button></div>
       <p class="note" id="leadStatus" aria-live="polite"></p>
     </section>
 
     <section id="s4" class="hidden">
       <p class="eyebrow">Étape 4</p><h2>Devis</h2>
-      <div class="status">✓ Demande enregistrée</div>
+      <div class="status">✓ Demande simulée</div>
       <div class="quote" style="margin-top:14px">
         <div class="note" id="ref"></div>
         <h3>Validation du devis</h3>
         <p id="quoteDesc"></p>
-        <p class="note">Le devis officiel sera généré via Qonto après connexion. Aucun prix public n’est affiché ici.</p>
-        <label style="margin-top:12px"><input id="accept" type="checkbox" style="width:auto;margin-right:8px"> J’accepte le devis et les conditions associées.</label>
-        <div class="btns"><button class="btn primary" id="acceptQuote">J’accepte le devis</button></div>
+        <p class="note">Il s’agit d’un devis fictif, sans engagement.</p>
+        <label style="margin-top:12px"><input id="accept" type="checkbox" style="width:auto;margin-right:8px"> Je valide le devis fictif.</label>
+        <div class="btns"><button class="btn primary" id="acceptQuote">Valider le devis fictif</button></div>
       </div>
     </section>
 
     <section id="s5" class="hidden">
-      <p class="eyebrow">Étape 5</p><h2>Arrhes et rendez-vous</h2>
-      <div id="deposit" class="quote">
-        <h3>Confirmer la réservation</h3>
-        <p>Le paiement réel des arrhes sera activé après branchement Qonto / moyen de paiement.</p>
-        <button class="btn gold" id="simulateDeposit">Valider l’étape arrhes en préproduction</button>
+      <p class="eyebrow">Étape 5</p><h2>Réservation du rendez-vous</h2>
+      <div id="bookingIntro" class="quote">
+        <h3>Choisir un créneau fictif</h3>
+        <p>Sur le parcours client, le règlement s’effectue après la prestation.</p>
+        <button class="btn gold" id="showDemoSlots">Voir les créneaux fictifs</button>
       </div>
       <div id="calendar" class="hidden" style="margin-top:16px">
         <h3>Choisir un créneau</h3>
-        <p class="note">Ces créneaux sont simulés. En production, ils seront alimentés par le calendrier réel pour éviter les doubles réservations.</p>
+        <p class="note">Ces créneaux sont fictifs et ne reflètent pas les disponibilités de MADYCLEAR.</p>
         <div class="slots" id="slots"></div>
-        <div class="btns"><button class="btn primary" id="confirmSlot" disabled>Confirmer le rendez-vous</button></div>
+        <div class="btns"><button class="btn primary" id="confirmSlot" disabled>Simuler la confirmation</button></div>
       </div>
     </section>
 
@@ -116,7 +116,7 @@ h1,h2,h3{font-family:Georgia,serif;line-height:1.08;margin:0 0 12px}h1{font-size
       <div class="tick">✓</div>
       <h2>Parcours terminé</h2>
       <p id="doneText" class="lead" style="font-size:16px"></p>
-      <div class="btns" style="justify-content:center"><button class="btn secondary" onclick="location.reload()">Nouvelle demande</button></div>
+      <div class="btns" style="justify-content:center"><button class="btn secondary" onclick="location.reload()">Relancer la démonstration</button></div>
     </section>
   </section>
 </main>
@@ -124,7 +124,7 @@ h1,h2,h3{font-family:Georgia,serif;line-height:1.08;margin:0 0 12px}h1{font-size
 <script>
 const $=id=>document.getElementById(id);
 let state={profile:null,leadId:null,slot:null,photoCount:0};
-let sending=false,completed=false;
+let completed=false;
 const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 function step(n){['s1','s2','s3','s4','s5','done'].forEach((id,i)=>$(id).classList.toggle('hidden',i+1!==n));document.querySelectorAll('.steps span').forEach((x,i)=>x.classList.toggle('on',i<n));$('flow').scrollIntoView({behavior:'smooth',block:'start'})}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>step(Number(b.dataset.back)));
@@ -142,17 +142,18 @@ $('service').onchange=dynamic;
 $('to2').onclick=()=>{if(!state.profile||!$('service').value||!$('frequency').value||!$('need').value.trim())return alert('Complétez le profil, le service, le type de demande et votre besoin.');step(2)};
 $('to3').onclick=()=>{if(!$('first').value.trim()||!$('phone').value.trim()||!$('commune').value.trim())return alert('Prénom, téléphone et commune sont nécessaires.');$('summary').innerHTML='<dl><dt>Profil</dt><dd>'+esc(state.profile)+'</dd><dt>Service</dt><dd>'+esc($('service').value)+'</dd><dt>Besoin</dt><dd>'+esc($('need').value)+'</dd><dt>Contact</dt><dd>'+esc($('first').value+' '+$('last').value)+' — '+esc($('phone').value)+'</dd><dt>Commune</dt><dd>'+esc($('commune').value)+'</dd></dl>';step(3)};
 $('photos').onchange=()=>{const fs=[...$('photos').files].slice(0,6);state.photoCount=fs.length;$('previews').innerHTML='';fs.forEach(f=>{const d=document.createElement('div'),i=document.createElement('img');i.src=URL.createObjectURL(f);d.appendChild(i);$('previews').appendChild(d)})};
-$('submitLead').onclick=async()=>{
- if(sending||completed)return;
- sending=true;$('submitLead').disabled=true;
- const id='MC-'+Date.now().toString().slice(-8);state.leadId=id;$('leadStatus').textContent='Enregistrement...';
- const payload={company_name:state.profile==='professionnel'?$('company').value.trim():'',workspace_slug:'madyclear',first_name:$('first').value.trim(),last_name:$('last').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),commune:$('commune').value.trim(),address_line:$('address').value.trim(),summary:$('service').value+' — '+$('need').value.trim()+( $('constraints').value.trim()?' — '+$('constraints').value.trim():''),source_channel:'site_parcours_v1',marketing_consent:false,client_note:'Profil: '+state.profile+(state.profile==='professionnel'&&$('company').value.trim()?' | Société: '+$('company').value.trim():'')+' | Photos sélectionnées: '+state.photoCount};
- try{const {sendFormEmail}=await import('/assets/form-email.mjs?v=capture-20261022');const result=await sendFormEmail(payload);state.leadId=result.reference;completed=true;$('leadStatus').textContent='✅ Demande enregistrée. Référence : '+result.reference;}catch(e){$('leadStatus').textContent='⚠️ L’enregistrement n’a pas pu être confirmé. Vos informations restent uniquement dans les champs du formulaire. Gardez cette page ouverte. Réessayez ou contactez MADYCLEAR au 06 96 01 70 07.';return;}finally{sending=false;$('submitLead').disabled=completed;}
- $('ref').textContent='Référence : '+state.leadId;$('quoteDesc').textContent='Demande '+$('service').value.toLowerCase()+' — '+(state.profile==='professionnel'?'professionnelle':'particulier')+' à '+$('commune').value+'.';setTimeout(()=>step(4),450);
+$('submitLead').onclick=()=>{
+ if(completed)return;
+ completed=true;$('submitLead').disabled=true;
+ state.leadId='DEMO-'+Date.now().toString().slice(-8);
+ $('leadStatus').textContent='Demande simulée, aucune donnée envoyée.';
+ $('ref').textContent='Référence fictive : '+state.leadId;
+ $('quoteDesc').textContent='Exemple de demande : '+$('service').value+'.';
+ step(4);
 };
 $('acceptQuote').onclick=()=>{if(!$('accept').checked)return alert('Cochez la case d’acceptation.');step(5)};
-$('simulateDeposit').onclick=()=>{$('deposit').classList.add('hidden');$('calendar').classList.remove('hidden');const now=new Date();$('slots').innerHTML='';let c=0;for(let d=1;d<8&&c<10;d++){const x=new Date(now);x.setDate(now.getDate()+d);if(x.getDay()===0)continue;['09:00','11:30','14:30'].forEach(t=>{if(c>=10)return;const b=document.createElement('button');b.className='slot';b.textContent=x.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'})+' • '+t;b.onclick=()=>{document.querySelectorAll('.slot').forEach(y=>y.classList.remove('on'));b.classList.add('on');state.slot=x.toISOString().slice(0,10)+'T'+t;$('confirmSlot').disabled=false};$('slots').appendChild(b);c++})}};
-$('confirmSlot').onclick=()=>{const dt=new Date(state.slot);$('doneText').textContent='Créneau de préproduction sélectionné : '+dt.toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Il ne sera réellement réservé qu’après connexion du calendrier.';step(6)};
+$('showDemoSlots').onclick=()=>{$('bookingIntro').classList.add('hidden');$('calendar').classList.remove('hidden');const now=new Date();$('slots').innerHTML='';let c=0;for(let d=1;d<8&&c<10;d++){const x=new Date(now);x.setDate(now.getDate()+d);if(x.getDay()===0)continue;['09:00','11:30','14:30'].forEach(t=>{if(c>=10)return;const b=document.createElement('button');b.className='slot';b.textContent=x.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'})+' • '+t;b.onclick=()=>{document.querySelectorAll('.slot').forEach(y=>y.classList.remove('on'));b.classList.add('on');state.slot=new Date(x.getFullYear(),x.getMonth(),x.getDate(),Number(t.slice(0,2)),Number(t.slice(3))).toISOString();$('confirmSlot').disabled=false};$('slots').appendChild(b);c++})}};
+$('confirmSlot').onclick=()=>{const dt=new Date(state.slot);$('doneText').textContent='Créneau de préproduction sélectionné : '+dt.toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Aucun rendez-vous réel n’a été créé.';step(6)};
 </script>
 </body>
 </html>

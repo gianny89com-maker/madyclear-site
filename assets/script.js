@@ -51,11 +51,6 @@
         if (span) span.textContent = `${config.packs.description || ''} ${config.packs.label || ''}`.trim();
       }
 
-      const sapNote = notes.find((node) => /Avantage fiscal/i.test(node.querySelector('strong')?.textContent || ''));
-      if (sapNote && config.sap) {
-        const span = sapNote.querySelector('.tax-copy > span') || sapNote.querySelector('span');
-        if (span) span.textContent = config.sap.description || '';
-      }
 
       if (config.forfaits) {
         const forfaitPrice = Number(config.forfaits.starting_price_monthly || 130);
@@ -71,28 +66,6 @@
         if (conditions && config.forfaits.conditions) conditions.textContent = config.forfaits.conditions;
       }
 
-      if (config.reservation) {
-        const arrhes = Number(config.reservation.amount || 30);
-        document.querySelectorAll('[data-reservation-amount]').forEach((node) => {
-          node.textContent = `${arrhes} €`;
-        });
-        const reservationConditions = document.querySelector('[data-reservation-conditions]');
-        if (reservationConditions && config.reservation.conditions) {
-          reservationConditions.textContent = config.reservation.conditions;
-        }
-
-        const payment = config.reservation.payment || {};
-        window.MADYCLEAR_BOOKING_PAYMENT = payment;
-        const payButton = document.querySelector('[data-reservation-pay]');
-        const payStatus = document.querySelector('[data-reservation-payment-status]');
-        if (payButton && payment.enabled === true && payment.payment_url) {
-          payButton.href = payment.payment_url;
-          payButton.hidden = false;
-          if (payStatus) payStatus.textContent = `Paiement sécurisé de ${arrhes} € disponible. Cette somme sera déduite de la facture finale.`;
-        } else if (payStatus) {
-          payStatus.textContent = 'Le paiement sécurisé en ligne est en cours d’activation. Aucun versement ne doit être effectué tant que MADYCLEAR ne vous a pas confirmé le devis et le créneau.';
-        }
-      }
     } catch (error) {
       // Le HTML contient volontairement les mêmes valeurs en secours : aucune page ne casse si le JSON est indisponible.
       console.warn('MADYCLEAR pricing fallback actif', error);

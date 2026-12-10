@@ -61,14 +61,6 @@
     "label": "Pack sur mesure — uniquement sur devis",
     "description": "Plusieurs textiles peuvent être regroupés dans une même intervention. Le tarif global est personnalisé après diagnostic et photos."
   },
-  "sap": {
-    "status": "possible_under_conditions",
-    "display_mode": "single_notice_no_percentage",
-    "automatic": false,
-    "commercial_discount": false,
-    "label": "Avantage fiscal possible",
-    "description": "Selon votre situation et la nature de la prestation, un avantage fiscal peut être applicable. L’éligibilité et le montant éventuel sont confirmés sur devis. Cet avantage n’est pas automatique et ne constitue pas une remise commerciale."
-  },
   "forfaits": {
     "display": true,
     "label": "Forfaits entretien",
@@ -84,25 +76,6 @@
     "display_threshold": false,
     "rule": "Paiement fractionné possible jusqu’à 3 fois maximum, selon le montant et après validation MADYCLEAR.",
     "internal_only_until_threshold_is_set": true
-  },
-  "reservation": {
-    "type": "arrhes",
-    "amount": 30,
-    "deducted_from_final_invoice": true,
-    "label": "Réservation garantie",
-    "applies_to": "rendez-vous ponctuels après validation du devis",
-    "subscription_passages_exempt": true,
-    "conditions": "Les modalités de report et d’annulation sont précisées avant paiement.",
-    "payment": {
-      "provider": "stripe",
-      "mode": "payment_link",
-      "automatic_amount": true,
-      "currency": "EUR",
-      "amount": 30,
-      "enabled": false,
-      "payment_url": null,
-      "activation_status": "awaiting_stripe_connection"
-    }
   },
   "prices_include_vat": true
 }
